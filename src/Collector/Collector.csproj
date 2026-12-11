@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>AiUploadMonitor.Collector</RootNamespace>
+    <AssemblyName>Collector</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- ETW 内核会话与 EStats 只在 64 位 Windows 上验证，固定 x64 免得 TraceEvent 的原生 DLL 选错位数 -->
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="5" />
+    <InternalsVisibleTo Include="Unit" />
+    <PackageReference Include="Microsoft.Diagnostics.Tracing.TraceEvent" Version="4.0.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Core\Core.csproj" />
+    <None Include="..\..\config\proxies.json" Link="proxies.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\config\netguard.json" Link="netguard.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

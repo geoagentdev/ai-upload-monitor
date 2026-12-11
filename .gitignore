@@ -1,0 +1,13 @@
+bin/
+obj/
+out/
+*.user
+*.db
+*.db-wal
+*.db-shm
+.vs/
+/config/*.local.json
+*.local.*
+/.impl-commit-msg.txt
+__pycache__/
+.venv*/

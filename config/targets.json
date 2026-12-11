@@ -1,0 +1,47 @@
+[
+  {
+    "category": "vendor", "tools": ["Claude Code"], "host": "api.anthropic.com",
+    "source": "默认厂商接口示例", "first_seen": null, "last_seen": null,
+    "confirmed_at": null, "expires_at": null
+  },
+  {
+    "category": "vendor", "tools": ["Codex CLI"], "host": "api.openai.com",
+    "source": "默认厂商接口示例", "first_seen": null, "last_seen": null,
+    "confirmed_at": null, "expires_at": null
+  },
+  {
+    "category": "vendor", "tools": ["Codex CLI", "VS Code（宿主）"], "host": "chatgpt.com",
+    "source": "默认厂商接口示例", "first_seen": null, "last_seen": null,
+    "confirmed_at": null, "expires_at": null
+  },
+  {
+    "category": "approved_relay", "tools": ["*"], "host": "relay.example.invalid",
+    "source": "格式示例，保留域名", "first_seen": null, "last_seen": null,
+    "confirmed_at": null, "expires_at": null
+  },
+  {
+    "category": "telemetry", "tools": ["*"], "host": ".statsig.com",
+    "source": "默认遥测示例", "first_seen": null, "last_seen": null,
+    "confirmed_at": null, "expires_at": null
+  },
+  {
+    "category": "telemetry", "tools": ["*"], "host": ".sentry.io",
+    "source": "默认遥测示例", "first_seen": null, "last_seen": null,
+    "confirmed_at": null, "expires_at": null
+  },
+  {
+    "category": "telemetry", "tools": ["*"], "host": ".segment.io",
+    "source": "默认遥测示例", "first_seen": null, "last_seen": null,
+    "confirmed_at": null, "expires_at": null
+  },
+  {
+    "category": "telemetry", "tools": ["*"], "host": ".datadoghq.com",
+    "source": "默认遥测示例", "first_seen": null, "last_seen": null,
+    "confirmed_at": null, "expires_at": null
+  },
+  {
+    "category": "observed_unclassified", "tools": ["*"], "host": "unclassified.example.invalid",
+    "source": "格式示例，保留域名", "first_seen": null, "last_seen": null,
+    "confirmed_at": null, "expires_at": null
+  }
+]

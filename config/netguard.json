@@ -1,0 +1,92 @@
+{
+  "firewall_correlation_seconds": 5,
+  "tun_interface_patterns": [
+    "mihomo",
+    "clash",
+    "wintun",
+    "wireguard",
+    "sing-box",
+    "v2ray",
+    "\\btun\\b",
+    "\\btap\\b"
+  ],
+  "command_patterns": [
+    {
+      "name": "netsh_firewall_add",
+      "regex": "\\bnetsh(?:\\.exe)?[\"']?\\s+(?:advfirewall\\s+firewall|firewall)\\s+add\\b",
+      "firewall_operation": "add"
+    },
+    {
+      "name": "netsh_firewall_modify",
+      "regex": "\\bnetsh(?:\\.exe)?[\"']?\\s+(?:advfirewall\\s+firewall|firewall)\\s+set\\b",
+      "firewall_operation": "modify"
+    },
+    {
+      "name": "netsh_firewall_delete",
+      "regex": "\\bnetsh(?:\\.exe)?[\"']?\\s+(?:advfirewall\\s+firewall|firewall)\\s+(?:delete|reset)\\b",
+      "firewall_operation": "delete"
+    },
+    {
+      "name": "netsh_firewall",
+      "regex": "\\bnetsh(?:\\.exe)?[\"']?\\s+advfirewall\\s+(?:set|reset|import)\\b",
+      "firewall_operation": "setting"
+    },
+    {
+      "name": "netsh_firewall_context",
+      "regex": "\\bnetsh(?:\\.exe)?[\"']?\\s+(?:advfirewall|firewall)(?:\\s|$)"
+    },
+    {
+      "name": "netsh_winhttp",
+      "regex": "\\bnetsh(?:\\.exe)?[\"']?\\s+winhttp\\b"
+    },
+    {
+      "name": "netsh_interface",
+      "regex": "\\bnetsh(?:\\.exe)?[\"']?\\s+interface\\b"
+    },
+    {
+      "name": "new_firewall_rule",
+      "regex": "\\bNew-NetFirewallRule\\b",
+      "firewall_operation": "add"
+    },
+    {
+      "name": "set_firewall_rule",
+      "regex": "\\b(?:Set|Disable)-NetFirewallRule\\b",
+      "firewall_operation": "modify"
+    },
+    {
+      "name": "remove_firewall_rule",
+      "regex": "\\bRemove-NetFirewallRule\\b",
+      "firewall_operation": "delete"
+    },
+    {
+      "name": "set_firewall_profile",
+      "regex": "\\b(?:Set|Disable)-NetFirewallProfile\\b",
+      "firewall_operation": "setting"
+    },
+    {
+      "name": "disable_firewall",
+      "regex": "\\bDisable-NetFirewall[\\w-]*\\b",
+      "firewall_operation": "*"
+    },
+    {
+      "name": "route",
+      "regex": "\\broute(?:\\.exe)?[\"']?(?:\\s+-p)?\\s+(?:add|delete|change)\\b"
+    },
+    {
+      "name": "new_route",
+      "regex": "\\bNew-NetRoute\\b"
+    },
+    {
+      "name": "dns_servers",
+      "regex": "\\bSet-DnsClientServerAddress\\b"
+    },
+    {
+      "name": "internet_settings",
+      "regex": "\\b(?:reg(?:\\.exe)?[\"']?\\s+add|Set-ItemProperty)\\b[^\\r\\n;]*Internet Settings\\b"
+    },
+    {
+      "name": "bitsadmin_proxy",
+      "regex": "\\bbitsadmin(?:\\.exe)?[\"']?\\s+/util\\s+/setieproxy\\b"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "user_home": null,
+  "patterns": [".env*", "*.pem", "*.key", "id_rsa*", "*.local.md"],
+  "directory_names": [".ssh", ".aws"],
+  "directories": [
+    "~\\AppData\\Local\\Google\\Chrome\\User Data",
+    "~\\AppData\\Local\\Microsoft\\Edge\\User Data",
+    "~\\AppData\\Roaming\\Mozilla\\Firefox",
+    "~\\AppData\\Local\\Mozilla\\Firefox"
+  ],
+  "other_project_directories": [],
+  "tool_allow_directories": {
+    "Claude Code": ["~\\.claude"],
+    "Codex CLI": ["~\\.codex"],
+    "Antigravity agy": ["~\\.gemini\\antigravity", "~\\.gemini\\antigravity-cli", "~\\.agy"],
+    "Kimi 桌面版": ["~\\.kimi"],
+    "VS Code（宿主）": ["~\\.vscode", "~\\AppData\\Roaming\\Code"]
+  }
+}

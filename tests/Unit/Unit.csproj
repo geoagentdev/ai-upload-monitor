@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>AiUploadMonitor.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Collector\Collector.csproj" />
+    <ProjectReference Include="..\..\src\Core\Core.csproj" />
+    <ProjectReference Include="..\..\src\WfpBlocker\WfpBlocker.csproj" />
+    <ProjectReference Include="..\..\tools\Compare\Compare.csproj" />
+    <ProjectReference Include="..\..\tools\TestSender\TestSender.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\config\tools.json" Link="tools.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\tools\RemoteReceiver\p1b_recv.py" Link="p1b_recv.py" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\scripts\p1b-summary.ps1" Link="p1b-summary.ps1" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\scripts\p1b-ssh.ps1" Link="p1b-ssh.ps1" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\scripts\p1-common.ps1" Link="p1-common.ps1" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="p1b-summary-test.ps1" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

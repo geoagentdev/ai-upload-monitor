@@ -1,0 +1,11 @@
+{
+  "dns_retention_minutes": 30,
+  "dns_settle_seconds": 2,
+  "r2_window_bytes": 1048576,
+  "r3_minutes": 10,
+  "r3_bytes": 20971520,
+  "r5_seconds": 60,
+  "r6_activity_seconds": 10,
+  "r7_proxy_minutes": 10,
+  "r6_r7_merge_seconds": 60
+}

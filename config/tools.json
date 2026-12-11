@@ -1,0 +1,10 @@
+{
+  "tools": [
+    { "tool": "Claude Code", "exe": ["node.exe"], "cmd_contains": ["@anthropic-ai/claude-code", "@anthropic-ai\\claude-code"] },
+    { "tool": "Claude Code", "exe": ["claude.exe"] },
+    { "tool": "Codex CLI", "exe": ["codex.exe"] },
+    { "tool": "Antigravity agy", "exe": ["agy.exe"] },
+    { "tool": "Kimi 桌面版", "exe": ["Kimi.exe"] },
+    { "tool": "VS Code（宿主）", "exe": ["Code.exe"], "host_level": true }
+  ]
+}

@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 不依赖 ETW、不需要管理员的纯逻辑，采集器、比对程序和单元测试共用 -->
+  <PropertyGroup>
+    <RootNamespace>AiUploadMonitor.Core</RootNamespace>
+    <AssemblyName>AiUploadMonitor.Core</AssemblyName>
+  </PropertyGroup>
+</Project>

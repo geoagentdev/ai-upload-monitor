@@ -1,0 +1,7 @@
+{
+  "host": "192.0.2.10",
+  "port": 18080,
+  "sshUser": "ubuntu",
+  "sshKey": "C:\\Users\\Example\\.ssh\\id_ed25519",
+  "remoteDir": "/home/ubuntu/p1b"
+}
