@@ -1,6 +1,7 @@
 {
   "dns_retention_minutes": 30,
   "dns_settle_seconds": 2,
+  "r1_proxy_unknown_min_bytes": 524288,
   "r2_window_bytes": 1048576,
   "r3_minutes": 10,
   "r3_bytes": 20971520,

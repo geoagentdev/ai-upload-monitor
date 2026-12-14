@@ -15,7 +15,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from detector import Alerts, Detector
 from monitor import JsonlTail, ROOT, follow, load_alert_summary, load_json
-from targets import DnsCandidates, Targets, parse_ip, utc
+from sensitive import SensitivePaths
+from targets import PROXY_UNKNOWN, DnsCandidates, Targets, parse_ip, utc
 from verify_p1b import KIB, MIB, STEPS, TOOL, verify
 
 
@@ -137,9 +138,10 @@ class DetectorTests(unittest.TestCase):
         self.stream = io.StringIO()
         self.alerts = Alerts(self.stream, self.summary)
 
-    def detector(self, targets=(), r3=100, minutes=1):
+    def detector(self, targets=(), r3=100, minutes=1, *, sensitive=None, **settings):
         cfg = dict(r2_window_bytes=10, r3_bytes=r3, r3_minutes=minutes, dns_retention_minutes=30)
-        return Detector(Targets(targets), cfg, ["mihomo.exe"], self.alerts)
+        cfg.update(settings)
+        return Detector(Targets(targets), cfg, ["mihomo.exe"], self.alerts, sensitive)
 
     def rows(self):
         return [json.loads(line) for line in self.stream.getvalue().splitlines()]
@@ -147,6 +149,63 @@ class DetectorTests(unittest.TestCase):
     def send(self, detector, *rows):
         detector.window(utc(rows[0]["window_end"]), rows)
         detector.settle_targets()
+
+    def send_unmatched_proxy(self, detector, amount, offset=0):
+        sent = window(amount, offset, remote="127.0.0.1:7890", local_port=51500)
+        received = window(0, offset, exe="mihomo.exe", proc="proxy", pid=99,
+                          remote="127.0.0.1:51500", local_port=7890, recv_bytes=amount)
+        self.send(detector, received, sent)
+        self.assertEqual(PROXY_UNKNOWN, detector.details(sent, utc(sent["window_end"]))["target_source"])
+
+    def test_r1_proxy_unknown_threshold_includes_boundary(self):
+        detector = self.detector(r2_window_bytes=MIB, r3=20 * MIB,
+                                 r1_proxy_unknown_min_bytes=524288)
+        self.send_unmatched_proxy(detector, 126382)
+        self.send_unmatched_proxy(detector, 524288, 10)
+        self.assertEqual([], self.rows())
+
+        self.send_unmatched_proxy(detector, 600000, 20)
+        alert, = self.rows()
+        self.assertEqual(("R1", PROXY_UNKNOWN, 600000),
+                         (alert["rule"], alert["target_source"], alert["bytes"]))
+
+    def test_proxy_unknown_threshold_does_not_filter_direct_unknown_r1(self):
+        detector = self.detector(r2_window_bytes=MIB, r3=20 * MIB,
+                                 r1_proxy_unknown_min_bytes=524288)
+        self.send(detector, window(100))
+        alert, = self.rows()
+        self.assertEqual(("R1", None, REMOTE, 100),
+                         (alert["rule"], alert["target_source"], alert["target"], alert["bytes"]))
+
+    def test_proxy_unknown_threshold_keeps_r2_and_r3_and_late_summary(self):
+        detector = self.detector(r2_window_bytes=100000, r3=100000,
+                                 r1_proxy_unknown_min_bytes=524288)
+        self.send_unmatched_proxy(detector, 126382)
+        self.assertCountEqual(["R2", "R3"], [alert["rule"] for alert in self.rows()])
+
+        self.send(detector, window(3, remote="127.0.0.1:7890", local_port=51500, late=True))
+        r2, = (entry for entry in load_json(self.summary)["alerts"] if entry["rule"] == "R2")
+        self.assertEqual(126385, r2["window_bytes_total"])
+        self.assertIn("判定后补记 3 字节", r2["late_bytes_note"])
+
+    def test_proxy_unknown_threshold_keeps_sensitive_file_r5(self):
+        detector = self.detector(r2_window_bytes=MIB, r3=20 * MIB,
+                                 r1_proxy_unknown_min_bytes=524288,
+                                 sensitive=SensitivePaths(load_json(ROOT / "config" / "sensitive.json")))
+        file_path = r"C:\work\.env"
+        send_time = T0 + timedelta(seconds=2)
+        identity = dict(proc="boot:42:1", pid=42, exe="codex.exe", tool="Codex CLI", tracked=True)
+        detector.observe_events([
+            dict(identity, type="file_read", utc=(T0 + timedelta(seconds=1)).isoformat(), path=file_path),
+            dict(identity, type="net", utc=send_time.isoformat(), direction="send", proto="tcp",
+                 local="127.0.0.1:51500", remote="127.0.0.1:7890", bytes=126382),
+        ])
+        self.send_unmatched_proxy(detector, 126382)
+        detector.sensitive.settle(T0 + timedelta(seconds=10), final=True)
+
+        alert, = self.rows()
+        self.assertEqual(("R5", PROXY_UNKNOWN, 126382, file_path),
+                         (alert["rule"], alert["target_source"], alert["bytes"], alert["file_path"]))
 
     def test_r1_r2_strict_threshold_and_late_delta_across_protocols(self):
         detector = self.detector()
@@ -540,6 +599,8 @@ class TailTests(unittest.TestCase):
         # 旧连接 9.9 秒关闭，10.1 秒同端口短 UDP 落进 10–20 秒窗口。
         reused = window(3, 10, **fields)
         config = load_json(ROOT / "config" / "rules.json")
+        # 验证旧配置下，两次发送的目标都能从 R1 告警中读到。
+        config.pop("r1_proxy_unknown_min_bytes", None)
         terminal = dict(old, utc=stopped, last_seen_utc=last_good["utc"], closed=True, open_at_stop=True)
         records = {
             "legacy": [dict(old, utc=last_good["utc"])],

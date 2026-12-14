@@ -196,7 +196,7 @@ class TargetWindow:
     decision_bytes: Optional[int] = None
     total_bytes: int = 0
     pending_r3_bytes: int = 0
-    r1_summary: dict = field(default_factory=dict)
+    alert_summary: dict = field(default_factory=dict)
     entries: list = field(default_factory=list)
 
 
@@ -234,6 +234,11 @@ class Detector:
         if type(settle) not in (int, float) or not math.isfinite(settle) or settle < 0:
             raise ValueError("dns_settle_seconds 必须为非负数")
         self.settle = timedelta(seconds=settle)
+        proxy_unknown_min_bytes = config.get("r1_proxy_unknown_min_bytes", 0)
+        if (type(proxy_unknown_min_bytes) not in (int, float)
+                or not math.isfinite(proxy_unknown_min_bytes) or proxy_unknown_min_bytes < 0):
+            raise ValueError("r1_proxy_unknown_min_bytes 必须为非负数")
+        self.r1_proxy_unknown_min_bytes = proxy_unknown_min_bytes
         self.r2_bytes, self.r3_bytes, minutes, retention = values
         self.horizon = timedelta(minutes=minutes)
         self.dns = DnsCandidates(timedelta(minutes=retention))
@@ -328,7 +333,7 @@ class Detector:
         return True
 
     def update_target_summary(self, window):
-        if not window.r1_summary:
+        if not window.alert_summary:
             return
         changed = False
         for entry in window.entries:
@@ -340,8 +345,8 @@ class Detector:
                 f"判定字节为 {window.decision_bytes}")
         if window.decision_bytes <= self.r2_bytes < window.total_bytes:
             note += "，补记后超过 R2 阈值，未补发 R2"
-        if window.r1_summary.get("late_bytes_note") != note:
-            window.r1_summary["late_bytes_note"] = note
+        if window.alert_summary.get("late_bytes_note") != note:
+            window.alert_summary["late_bytes_note"] = note
             changed = True
         if changed:
             self.alerts.save()
@@ -398,7 +403,10 @@ class Detector:
                 row = window.row
                 if detail["target_category"] in ALLOWED:
                     continue
-                rules = [("R1", "警告")]
+                rules = []
+                if (detail.get("target_source") != PROXY_UNKNOWN
+                        or window.decision_bytes > self.r1_proxy_unknown_min_bytes):
+                    rules.append(("R1", "警告"))
                 if window.decision_bytes > self.r2_bytes:
                     rules.append(("R2", "高"))
                 for rule, priority in rules:
@@ -406,8 +414,8 @@ class Detector:
                                                         bytes=window.decision_bytes, **detail)
                     if first:
                         window.entries.append(summary)
-                    if rule == "R1":
-                        window.r1_summary = summary
+                    if not window.alert_summary:
+                        window.alert_summary = summary
                 if window.entries and not detail["target_source"]:
                     ip = remote_ip(row["remote"])
                     self.dns_alert_windows[ip].append(window)

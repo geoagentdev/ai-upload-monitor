@@ -7,6 +7,8 @@ namespace AiUploadMonitor.Collector;
 /// <summary>命令行参数。</summary>
 internal sealed class Options
 {
+    public const int DefaultProxyPollMilliseconds = 250;
+
     public string Mode = "etw";
     public string Out = "";
     public int WindowSeconds = 10;
@@ -23,7 +25,7 @@ internal sealed class Options
     public bool MetadataOnly;
     public bool RecordUntracked;
     public bool Proxy = true;
-    public int ProxyPollMilliseconds = 1000;
+    public int ProxyPollMilliseconds = DefaultProxyPollMilliseconds;
     public int QueueCapacity = 200_000;
 
     public static Options Parse(string[] args)

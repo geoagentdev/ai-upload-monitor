@@ -1,7 +1,7 @@
 using AiUploadMonitor.Collector;
 using Microsoft.Diagnostics.Tracing.Session;
 
-// 采集器入口。用法见 docs/AI_SETUP.md。
+// 采集器入口。用法见 README-P1a.md。
 Options o;
 try
 {
@@ -10,7 +10,7 @@ try
 catch (Exception ex)
 {
     Console.Error.WriteLine($"参数错误：{ex.Message}");
-    Console.Error.WriteLine("用法：Collector --out <目录> [--mode etw|estats] [--window 10] [--flush-grace 秒] [--duration 秒] [--config tools.json] [--netguard netguard.json] [--proxies proxies.json] [--track-name x.exe] [--track-cmd 关键字] [--track-pid N] [--record-untracked] [--no-file] [--metadata-only] [--proxy|--no-proxy] [--proxy-poll-ms 1000]");
+    Console.Error.WriteLine($"用法：Collector --out <目录> [--mode etw|estats] [--window 10] [--flush-grace 秒] [--duration 秒] [--config tools.json] [--netguard netguard.json] [--proxies proxies.json] [--track-name x.exe] [--track-cmd 关键字] [--track-pid N] [--record-untracked] [--no-file] [--metadata-only] [--proxy|--no-proxy] [--proxy-poll-ms {Options.DefaultProxyPollMilliseconds}]");
     return 1;
 }
 
